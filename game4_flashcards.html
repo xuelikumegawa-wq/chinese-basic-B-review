@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>単語フラッシュカード｜第1〜5課</title>
+<style>
+  :root{--pink:#e78fa8;--pink-d:#c96684;--bg:#fdf4f7;--ink:#3a2b30;--soft:#f7dce6;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Hiragino Sans","Yu Gothic","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+  h1{color:var(--pink-d);font-size:22px;margin:4px 0;}
+  .sub{color:#9a7f88;font-size:13px;margin-bottom:12px;text-align:center;}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;}
+  .f{padding:7px 14px;border-radius:20px;border:2px solid var(--pink);background:#fff;color:var(--pink-d);font-size:13px;font-weight:700;cursor:pointer;}
+  .f.on{background:var(--pink);color:#fff;}
+  .card{width:100%;max-width:420px;aspect-ratio:3/2;perspective:1200px;cursor:pointer;}
+  .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .inner.flip{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;border:3px solid var(--soft);border-radius:26px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(201,102,132,.12);padding:18px;}
+  .front .hz{font-size:clamp(52px,16vw,88px);font-weight:800;color:var(--pink-d);}
+  .front .tip{color:#c2a0ac;font-size:14px;margin-top:14px;}
+  .back{transform:rotateY(180deg);}
+  .back .py{font-size:clamp(28px,8vw,44px);color:var(--pink-d);font-weight:700;letter-spacing:1px;}
+  .back .jp{font-size:clamp(20px,6vw,30px);color:#6b545b;margin-top:12px;}
+  .back .lz{color:#b59aa2;font-size:13px;margin-top:14px;}
+  .nav{display:flex;gap:12px;margin-top:16px;align-items:center;}
+  .btn{padding:13px 24px;font-size:16px;font-weight:800;border:none;border-radius:30px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--pink-d);}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-d);}
+  .btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--pink);box-shadow:none;}
+  .prog{color:#a98a94;font-size:14px;margin-top:10px;}
+  .tools{display:flex;gap:8px;margin-top:8px;}
+  .tools .f{font-size:12px;}
+</style>
+</head>
+<body>
+  <h1>🗂️ 単語フラッシュカード</h1>
+  <div class="sub">カードをタップで裏返し：漢字→拼音＋日本語。矢印で次へ、「できた」で除外</div>
+  <div class="filters" id="filters"></div>
+  <div class="card" id="card"><div class="inner" id="inner">
+    <div class="face front"><div class="hz" id="hz"></div><div class="tip">タップして意味を見る 👆</div></div>
+    <div class="face back"><div class="py" id="py"></div><div class="jp" id="jp"></div><div class="lz" id="lz"></div></div>
+  </div></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev">←</button>
+    <button class="btn" id="known">✓ できた</button>
+    <button class="btn ghost" id="next">→</button>
+  </div>
+  <div class="prog" id="prog"></div>
+  <div class="tools">
+    <span class="f" id="shuffle">🔀 シャッフル</span>
+    <span class="f" id="reset">↺ 最初から</span>
+  </div>
+
+<script>
+const DATA=[
+ // L1
+ {l:1,hz:"老师",py:"lǎoshī",jp:"先生"},{l:1,hz:"小朋友",py:"xiǎopéngyou",jp:"坊や・お嬢ちゃん"},
+ {l:1,hz:"今天",py:"jīntiān",jp:"今日"},{l:1,hz:"明天",py:"míngtiān",jp:"明日"},{l:1,hz:"昨天",py:"zuótiān",jp:"昨日"},
+ {l:1,hz:"几",py:"jǐ",jp:"いくつ"},{l:1,hz:"月",py:"yuè",jp:"月"},{l:1,hz:"号",py:"hào",jp:"日（日付）"},
+ {l:1,hz:"星期",py:"xīngqī",jp:"曜日"},{l:1,hz:"年",py:"nián",jp:"年"},{l:1,hz:"我",py:"wǒ",jp:"私"},
+ // L2
+ {l:2,hz:"你",py:"nǐ",jp:"あなた"},{l:2,hz:"您",py:"nín",jp:"あなた（敬称）"},{l:2,hz:"的",py:"de",jp:"〜の"},
+ {l:2,hz:"生日",py:"shēngrì",jp:"誕生日"},{l:2,hz:"学生",py:"xuésheng",jp:"学生"},{l:2,hz:"多大",py:"duō dà",jp:"何歳ですか"},
+ {l:2,hz:"了",py:"le",jp:"〜になった"},{l:2,hz:"岁",py:"suì",jp:"歳"},{l:2,hz:"爸爸",py:"bàba",jp:"お父さん"},
+ {l:2,hz:"妈妈",py:"māma",jp:"お母さん"},{l:2,hz:"哥哥",py:"gēge",jp:"兄"},{l:2,hz:"姐姐",py:"jiějie",jp:"姉"},
+ {l:2,hz:"弟弟",py:"dìdi",jp:"弟"},{l:2,hz:"妹妹",py:"mèimei",jp:"妹"},{l:2,hz:"朋友",py:"péngyou",jp:"友達"},
+ {l:2,hz:"工作",py:"gōngzuò",jp:"仕事"},{l:2,hz:"学校",py:"xuéxiào",jp:"学校"},{l:2,hz:"大学",py:"dàxué",jp:"大学"},
+ {l:2,hz:"公司",py:"gōngsī",jp:"会社"},{l:2,hz:"手机",py:"shǒujī",jp:"携帯電話"},{l:2,hz:"电脑",py:"diànnǎo",jp:"パソコン"},
+ // L3
+ {l:3,hz:"快",py:"kuài",jp:"早く"},{l:3,hz:"起床",py:"qǐchuáng",jp:"起きる"},{l:3,hz:"现在",py:"xiànzài",jp:"今"},
+ {l:3,hz:"点",py:"diǎn",jp:"〜時"},{l:3,hz:"分",py:"fēn",jp:"〜分"},{l:3,hz:"半",py:"bàn",jp:"半"},
+ {l:3,hz:"刻",py:"kè",jp:"15分"},{l:3,hz:"已经",py:"yǐjīng",jp:"すでに"},{l:3,hz:"真的",py:"zhēn de",jp:"本当"},
+ {l:3,hz:"糟了",py:"zāo le",jp:"しまった"},{l:3,hz:"天气",py:"tiānqì",jp:"天気・気候"},{l:3,hz:"热",py:"rè",jp:"暑い"},
+ {l:3,hz:"冷",py:"lěng",jp:"寒い"},{l:3,hz:"累",py:"lèi",jp:"疲れた"},{l:3,hz:"困",py:"kùn",jp:"眠い"},
+ {l:3,hz:"睡觉",py:"shuìjiào",jp:"寝る"},{l:3,hz:"干活",py:"gànhuó",jp:"働く"},{l:3,hz:"来",py:"lái",jp:"来る"},
+ {l:3,hz:"去",py:"qù",jp:"行く"},{l:3,hz:"回家",py:"huíjiā",jp:"家に帰る"},{l:3,hz:"吃饭",py:"chīfàn",jp:"ご飯を食べる"},
+ {l:3,hz:"上课",py:"shàngkè",jp:"授業を受ける"},{l:3,hz:"上班",py:"shàngbān",jp:"出勤する"},
+ // L4
+ {l:4,hz:"游客",py:"yóukè",jp:"観光客"},{l:4,hz:"张",py:"zhāng",jp:"〜枚"},{l:4,hz:"票",py:"piào",jp:"チケット"},
+ {l:4,hz:"多少钱",py:"duōshao qián",jp:"いくら"},{l:4,hz:"看",py:"kàn",jp:"見る・読む"},{l:4,hz:"吗",py:"ma",jp:"〜か"},
+ {l:4,hz:"对",py:"duì",jp:"正しい・はい"},{l:4,hz:"买",py:"mǎi",jp:"買う"},{l:4,hz:"两",py:"liǎng",jp:"2（数量）"},
+ {l:4,hz:"一共",py:"yígòng",jp:"全部で"},{l:4,hz:"日元",py:"rìyuán",jp:"日本円"},{l:4,hz:"块",py:"kuài",jp:"元（口語）"},
+ {l:4,hz:"展览",py:"zhǎnlǎn",jp:"展示・展覧"},{l:4,hz:"个",py:"ge",jp:"〜個・人"},{l:4,hz:"本",py:"běn",jp:"〜冊"},
+ {l:4,hz:"件",py:"jiàn",jp:"〜枚（服）"},{l:4,hz:"买东西",py:"mǎi dōngxi",jp:"買い物をする"},{l:4,hz:"听音乐",py:"tīng yīnyuè",jp:"音楽を聴く"},
+ {l:4,hz:"看电影",py:"kàn diànyǐng",jp:"映画を観る"},{l:4,hz:"逛商店",py:"guàng shāngdiàn",jp:"店をぶらつく"},
+ // L5
+ {l:5,hz:"警察",py:"jǐngchá",jp:"警官"},{l:5,hz:"手机号",py:"shǒujīhào",jp:"携帯番号"},{l:5,hz:"是",py:"shì",jp:"〜である"},
+ {l:5,hz:"多少",py:"duōshao",jp:"いくつ"},{l:5,hz:"等",py:"děng",jp:"待つ"},{l:5,hz:"一下",py:"yíxià",jp:"ちょっと"},
+ {l:5,hz:"记",py:"jì",jp:"書き留める"},{l:5,hz:"说",py:"shuō",jp:"話す・言う"},{l:5,hz:"大学生",py:"dàxuéshēng",jp:"大学生"},
+ {l:5,hz:"不",py:"bù",jp:"〜ない"},{l:5,hz:"电话",py:"diànhuà",jp:"電話"},{l:5,hz:"号码",py:"hàomǎ",jp:"番号"},
+ {l:5,hz:"医生",py:"yīshēng",jp:"医師"},{l:5,hz:"律师",py:"lǜshī",jp:"弁護士"},{l:5,hz:"歌手",py:"gēshǒu",jp:"歌手"},
+ {l:5,hz:"空姐",py:"kōngjiě",jp:"CA"},{l:5,hz:"公司职员",py:"gōngsī zhíyuán",jp:"会社員"},{l:5,hz:"厨师",py:"chúshī",jp:"コック"},
+ {l:5,hz:"公务员",py:"gōngwùyuán",jp:"公務員"},{l:5,hz:"药剂师",py:"yàojìshī",jp:"薬剤師"}
+];
+let filter='all',list=[],i=0,known=new Set();
+const LN={1:"第1課",2:"第2課",3:"第3課",4:"第4課",5:"第5課"};
+
+const fbox=document.getElementById('filters');
+[['all','すべて'],[1,'第1課'],[2,'第2課'],[3,'第3課'],[4,'第4課'],[5,'第5課']].forEach(([v,t])=>{
+  const d=document.createElement('span');d.className='f'+(v==='all'?' on':'');d.textContent=t;
+  d.onclick=()=>{filter=v;document.querySelectorAll('#filters .f').forEach(x=>x.classList.remove('on'));d.classList.add('on');build();};
+  fbox.appendChild(d);});
+
+function build(){list=DATA.map((_,k)=>k).filter(k=>(filter==='all'||DATA[k].l===filter)&&!known.has(k));i=0;show();}
+function shuffle(){for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]];}i=0;show();}
+function show(){
+  document.getElementById('inner').classList.remove('flip');
+  if(!list.length){document.getElementById('hz').textContent='🎉 全部できた！';document.getElementById('py').textContent='';
+    document.getElementById('jp').textContent='';document.getElementById('lz').textContent='';document.getElementById('prog').textContent='すべて「できた」になりました';return;}
+  const w=DATA[list[i]];
+  document.getElementById('hz').textContent=w.hz;
+  document.getElementById('py').textContent=w.py;
+  document.getElementById('jp').textContent=w.jp;
+  document.getElementById('lz').textContent=LN[w.l];
+  document.getElementById('prog').textContent=(i+1)+' / '+list.length+' ｜ できた '+known.size;
+}
+document.getElementById('card').onclick=()=>document.getElementById('inner').classList.toggle('flip');
+document.getElementById('next').onclick=()=>{if(list.length){i=(i+1)%list.length;show();}};
+document.getElementById('prev').onclick=()=>{if(list.length){i=(i-1+list.length)%list.length;show();}};
+document.getElementById('known').onclick=()=>{if(!list.length)return;known.add(list[i]);list.splice(i,1);if(i>=list.length)i=0;show();};
+document.getElementById('shuffle').onclick=shuffle;
+document.getElementById('reset').onclick=()=>{known.clear();build();};
+build();
+</script>
+</body>
+</html>

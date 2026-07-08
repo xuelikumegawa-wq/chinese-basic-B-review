@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字ビンゴ｜第1課復習</title>
+<style>
+  :root{--pink:#e78fa8;--pink-d:#c96684;--bg:#fdf4f7;--ink:#3a2b30;--soft:#f7dce6;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Hiragino Sans","Yu Gothic","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+  h1{color:var(--pink-d);font-size:clamp(20px,4vw,30px);margin:6px 0 2px;}
+  .sub{color:#9a7f88;font-size:14px;margin-bottom:14px;}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .tab{padding:9px 18px;border-radius:22px;border:2px solid var(--pink);background:#fff;color:var(--pink-d);
+    font-size:15px;font-weight:700;cursor:pointer;}
+  .tab.on{background:var(--pink);color:#fff;}
+  .panel{display:none;width:100%;max-width:560px;flex-direction:column;align-items:center;}
+  .panel.on{display:flex;}
+  .callbox{width:100%;background:#fff;border:3px solid var(--soft);border-radius:24px;padding:26px 18px;text-align:center;
+    box-shadow:0 8px 24px rgba(201,102,132,.12);}
+  .num{font-size:clamp(70px,22vw,150px);font-weight:800;color:var(--pink-d);line-height:1;}
+  .py{font-size:clamp(22px,6vw,40px);color:#7a6169;margin-top:8px;letter-spacing:1px;}
+  .hint{color:#b59aa2;font-size:14px;margin-top:10px;}
+  button.big{margin-top:18px;padding:16px 40px;font-size:22px;font-weight:800;border:none;border-radius:40px;
+    background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--pink-d);}
+  button.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pink-d);}
+  .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center;}
+  .mini{padding:9px 18px;border-radius:22px;border:2px solid #d8b7c2;background:#fff;color:#96707d;cursor:pointer;font-size:14px;}
+  .history{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:20px;width:100%;}
+  .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#f0dbe3;color:#c2a0ac;
+    font-size:14px;font-weight:700;}
+  .cell.hit{background:var(--pink);color:#fff;}
+  .card{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:360px;margin-top:8px;}
+  .card .c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,34px);
+    font-weight:800;background:#fff;border:2px solid var(--soft);border-radius:12px;color:var(--pink-d);cursor:pointer;user-select:none;}
+  .card .c.mark{background:var(--pink);color:#fff;border-color:var(--pink-d);}
+  .win{color:var(--pink-d);font-weight:800;font-size:22px;margin-top:12px;min-height:26px;}
+</style>
+</head>
+<body>
+  <h1>🎯 数字ビンゴ shùzì bīnguǒ</h1>
+  <div class="sub">第1課 数字1〜25の復習 ｜ 苹果 píngguǒ ＝ ビンゴ！</div>
+
+  <div class="tabs">
+    <div class="tab on" data-t="call">先生：読み上げ</div>
+    <div class="tab" data-t="card">生徒：わたしのカード</div>
+  </div>
+
+  <div class="panel on" id="p-call">
+    <div class="callbox">
+      <div class="num" id="num">?</div>
+      <div class="py" id="py">タップして開始</div>
+      <div class="hint">スクリーンに映して、生徒は自分のカードに〇をつけます</div>
+      <button class="big" id="draw">次の数字！</button>
+    </div>
+    <div class="row">
+      <button class="mini" id="reset">リセット</button>
+      <span class="mini" style="border-style:dashed">読んだ数 <b id="cnt">0</b> / 25</span>
+    </div>
+    <div class="history" id="hist"></div>
+  </div>
+
+  <div class="panel" id="p-card">
+    <p class="hint" style="margin-bottom:6px">先生が読んだ数字のマスをタップして〇。一列そろったら「苹果！」</p>
+    <div class="card" id="bcard"></div>
+    <div class="win" id="win"></div>
+    <div class="row"><button class="mini" id="newcard">新しいカード</button></div>
+  </div>
+
+<script>
+const PY={1:"yī",2:"èr",3:"sān",4:"sì",5:"wǔ",6:"liù",7:"qī",8:"bā",9:"jiǔ",10:"shí",
+11:"shíyī",12:"shí'èr",13:"shísān",14:"shísì",15:"shíwǔ",16:"shíliù",17:"shíqī",18:"shíbā",
+19:"shíjiǔ",20:"èrshí",21:"èrshíyī",22:"èrshí'èr",23:"èrshísān",24:"èrshísì",25:"èrshíwǔ"};
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById('p-'+t.dataset.t).classList.add('on');
+});
+
+let pool=[],called=[];
+const hist=document.getElementById('hist');
+function initHist(){hist.innerHTML='';for(let i=1;i<=25;i++){const d=document.createElement('div');d.className='cell';d.id='h'+i;d.textContent=i;hist.appendChild(d);}}
+function resetCall(){pool=[...Array(25)].map((_,i)=>i+1);called=[];document.getElementById('num').textContent='?';
+  document.getElementById('py').textContent='タップして開始';document.getElementById('cnt').textContent='0';initHist();}
+document.getElementById('draw').onclick=()=>{
+  if(pool.length===0){document.getElementById('py').textContent='全部読み終わりました！';return;}
+  const i=Math.floor(Math.random()*pool.length);const n=pool.splice(i,1)[0];called.push(n);
+  document.getElementById('num').textContent=n;document.getElementById('py').textContent=PY[n];
+  document.getElementById('cnt').textContent=called.length;document.getElementById('h'+n).classList.add('hit');};
+document.getElementById('reset').onclick=resetCall;
+resetCall();
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newCard(){
+  const nums=shuffle([...Array(25)].map((_,i)=>i+1));
+  const c=document.getElementById('bcard');c.innerHTML='';document.getElementById('win').textContent='';
+  nums.forEach(n=>{const d=document.createElement('div');d.className='c';d.textContent=n;
+    d.onclick=()=>{d.classList.toggle('mark');checkWin();};c.appendChild(d);});
+}
+function checkWin(){
+  const cells=[...document.querySelectorAll('#bcard .c')];
+  const m=cells.map(c=>c.classList.contains('mark'));
+  let win=false;
+  for(let r=0;r<5;r++){if([0,1,2,3,4].every(k=>m[r*5+k]))win=true;}
+  for(let col=0;col<5;col++){if([0,1,2,3,4].every(k=>m[k*5+col]))win=true;}
+  if([0,6,12,18,24].every(k=>m[k]))win=true;
+  if([4,8,12,16,20].every(k=>m[k]))win=true;
+  document.getElementById('win').textContent=win?'🍎 苹果 píngguǒ！ビンゴ！':'';
+}
+document.getElementById('newcard').onclick=newCard;
+newCard();
+</script>
+</body>
+</html>

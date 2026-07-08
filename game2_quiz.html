@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クラス早押しクイズ｜第1〜5課</title>
+<style>
+  :root{--pink:#e78fa8;--pink-d:#c96684;--bg:#fdf4f7;--ink:#3a2b30;--soft:#f7dce6;--green:#4fae82;--red:#d76b6b;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Hiragino Sans","Yu Gothic","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+  h1{color:var(--pink-d);font-size:clamp(20px,4vw,28px);margin:4px 0;}
+  .sub{color:#9a7f88;font-size:13px;margin-bottom:12px;}
+  .score{display:flex;gap:14px;margin-bottom:14px;}
+  .team{background:#fff;border:3px solid var(--soft);border-radius:18px;padding:8px 16px;text-align:center;min-width:120px;}
+  .team b{display:block;font-size:14px;color:#977;}
+  .team .pts{font-size:34px;font-weight:800;color:var(--pink-d);}
+  .team button{margin:2px;border:none;border-radius:14px;width:34px;height:30px;font-size:16px;font-weight:800;cursor:pointer;background:var(--soft);color:var(--pink-d);}
+  .qbox{width:100%;max-width:640px;background:#fff;border:3px solid var(--soft);border-radius:24px;padding:22px;box-shadow:0 8px 24px rgba(201,102,132,.12);}
+  .tag{display:inline-block;background:var(--soft);color:var(--pink-d);font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;}
+  .q{font-size:clamp(22px,5vw,32px);font-weight:800;margin:14px 0 4px;line-height:1.4;}
+  .qpy{color:#8a7078;font-size:15px;margin-bottom:16px;}
+  .opts{display:grid;gap:10px;}
+  .opt{padding:15px 18px;border:2px solid #e6c6d2;border-radius:16px;font-size:20px;background:#fff;cursor:pointer;text-align:left;transition:.15s;}
+  .opt:hover{background:#fdeef3;}
+  .opt.correct{background:var(--green);color:#fff;border-color:var(--green);}
+  .opt.wrong{background:var(--red);color:#fff;border-color:var(--red);}
+  .exp{margin-top:14px;color:#6b545b;font-size:15px;min-height:22px;background:#faf0f4;border-radius:12px;padding:10px 14px;display:none;}
+  .exp.show{display:block;}
+  .nav{display:flex;gap:12px;margin-top:16px;justify-content:center;flex-wrap:wrap;}
+  .btn{padding:12px 26px;font-size:16px;font-weight:800;border:none;border-radius:30px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--pink-d);}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-d);}
+  .btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--pink);box-shadow:none;}
+  .prog{color:#a98a94;font-size:14px;margin-top:8px;}
+</style>
+</head>
+<body>
+  <h1>⚡ クラス早押しクイズ</h1>
+  <div class="sub">第1〜5課 総復習 ｜ 2チームに分かれ、先に手を挙げたチームが回答。正解で加点</div>
+  <div class="score">
+    <div class="team"><b>🌸 Aチーム</b><div class="pts" id="sA">0</div><button data-t="A" data-d="1">+1</button><button data-t="A" data-d="-1">-1</button></div>
+    <div class="team"><b>🐱 Bチーム</b><div class="pts" id="sB">0</div><button data-t="B" data-d="1">+1</button><button data-t="B" data-d="-1">-1</button></div>
+  </div>
+
+  <div class="qbox">
+    <span class="tag" id="tag">第1课</span>
+    <div class="q" id="q"></div>
+    <div class="qpy" id="qpy"></div>
+    <div class="opts" id="opts"></div>
+    <div class="exp" id="exp"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev">← 前へ</button>
+      <button class="btn" id="next">次へ →</button>
+    </div>
+    <div class="prog" id="prog"></div>
+  </div>
+
+<script>
+const Q=[
+ {tag:"第1課・曜日",q:"今天星期三，明天星期几？",py:"jīntiān xīngqīsān, míngtiān xīngqī jǐ?",o:["星期二","星期四","星期五"],a:1,e:"三→四。答えは「星期四 xīngqīsì」"},
+ {tag:"第1課・日付",q:"「4月25日」は中国語で？",py:"",o:["四月二十五号","四号二十五月","二十五月四号"],a:0,e:"月→号の順：「四月二十五号」"},
+ {tag:"第1課・数字",q:"「100」の読み方は？",py:"",o:["一十","一百 yìbǎi","一千"],a:1,e:"100＝「一百 yìbǎi」"},
+ {tag:"第2課・的",q:"「お父さんの仕事」を中国語で？",py:"",o:["爸爸工作的","爸爸的工作","工作的爸爸"],a:1,e:"A的B：「爸爸的工作 bàba de gōngzuò」"},
+ {tag:"第2課・年齢",q:"年齢の尋ね方（大人に）で自然なのは？",py:"",o:["你多大了？","你几号了？","你什么了？"],a:0,e:"「你多大了？ Nǐ duō dà le?」"},
+ {tag:"第2課・代名詞",q:"「彼女」に当たるのは？",py:"",o:["他 tā（男）","她 tā（女）","它 tā（物）"],a:1,e:"她＝女性の三人称"},
+ {tag:"第3課・時刻",q:"「8:30」は中国語で？",py:"",o:["八点半","半点八","八分半"],a:0,e:"30分＝半：「八点半 bā diǎn bàn」"},
+ {tag:"第3課・两/二",q:"「2時」で正しいのは？",py:"",o:["二点","两点","二两点"],a:1,e:"時刻は「两」：「两点 liǎng diǎn」"},
+ {tag:"第3課・了",q:"「暑くなった」は中国語で？",py:"",o:["天气热吗","天气热了","天气很热的"],a:1,e:"文末の「了」で変化：「天气热了」"},
+ {tag:"第4課・量詞",q:"「一__书」に入る量詞は？",py:"",o:["一张书","一本书","一个书"],a:1,e:"本は「本」：「一本书 yì běn shū」"},
+ {tag:"第4課・量詞",q:"「两__人」に入る量詞は？",py:"",o:["两本人","两张人","两个人"],a:2,e:"人は「个」：「两个人 liǎng ge rén」"},
+ {tag:"第4課・否定",q:"「我不看展览」の「不」の位置は？",py:"",o:["我看不展览","我不看展览","不我看展览"],a:1,e:"「不」は動詞の前：「我不看展览」"},
+ {tag:"第4課・お金",q:"口語で「100元」はよく：",py:"",o:["一百块","一百毛","一百分"],a:0,e:"口語：块＝元、「一百块 yìbǎi kuài」"},
+ {tag:"第5課・是",q:"「私は大学生ではない」で正しいのは？",py:"",o:["我不是大学生","我是不大学生","我大学生不是"],a:0,e:"否定：不＋是。「我不是大学生」"},
+ {tag:"第5課・番号",q:"電話番号で「1」は「七」と紛れないよう何と読む？",py:"",o:["yī","yāo","qī"],a:1,e:"番号の「1」は yāo と読む"},
+ {tag:"第5課・一下",q:"「ちょっと待って」は中国語で？",py:"",o:["等一下","等一个","一下等"],a:0,e:"動詞＋一下：「等一下 děng yíxià」"},
+ {tag:"第5課・職業",q:"白衣で聴診器を持つ人は？",py:"",o:["律师 lǜshī","医生 yīshēng","歌手 gēshǒu"],a:1,e:"「医生 yīshēng」（医師）"},
+ {tag:"総合",q:"「你的手机号是多少？」が尋ねているのは？",py:"",o:["年齢","携帯番号","誕生日"],a:1,e:"手机号＝携帯番号"}
+];
+let i=0;const scores={A:0,B:0};
+document.querySelectorAll('.team button').forEach(b=>b.onclick=()=>{
+  scores[b.dataset.t]+=parseInt(b.dataset.d);if(scores[b.dataset.t]<0)scores[b.dataset.t]=0;
+  document.getElementById('s'+b.dataset.t).textContent=scores[b.dataset.t];});
+function render(){
+  const x=Q[i];
+  document.getElementById('tag').textContent=x.tag;
+  document.getElementById('q').textContent=x.q;
+  document.getElementById('qpy').textContent=x.py;
+  const ex=document.getElementById('exp');ex.className='exp';ex.textContent='';
+  const box=document.getElementById('opts');box.innerHTML='';
+  x.o.forEach((t,k)=>{const d=document.createElement('button');d.className='opt';d.textContent=t;
+    d.onclick=()=>{if(box.dataset.done)return;box.dataset.done='1';
+      d.classList.add(k===x.a?'correct':'wrong');
+      box.children[x.a].classList.add('correct');
+      ex.textContent='✓ '+x.e;ex.classList.add('show');};box.appendChild(d);});
+  box.dataset.done='';
+  document.getElementById('prog').textContent=(i+1)+' / '+Q.length;
+}
+document.getElementById('next').onclick=()=>{i=(i+1)%Q.length;render();};
+document.getElementById('prev').onclick=()=>{i=(i-1+Q.length)%Q.length;render();};
+render();
+</script>
+</body>
+</html>

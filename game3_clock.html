@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今何時？時計を読もう｜第3課</title>
+<style>
+  :root{--pink:#e78fa8;--pink-d:#c96684;--bg:#fdf4f7;--ink:#3a2b30;--soft:#f7dce6;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Hiragino Sans","Yu Gothic","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+  h1{color:var(--pink-d);font-size:clamp(20px,4vw,28px);margin:4px 0;}
+  .sub{color:#9a7f88;font-size:13px;margin-bottom:14px;text-align:center;}
+  .card{background:#fff;border:3px solid var(--soft);border-radius:26px;padding:22px;box-shadow:0 8px 24px rgba(201,102,132,.12);
+    display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;}
+  .q{font-size:26px;font-weight:800;color:var(--pink-d);}
+  .qpy{color:#8a7078;font-size:14px;margin-bottom:10px;}
+  svg{width:min(78vw,300px);height:min(78vw,300px);}
+  .ans{margin-top:12px;font-size:34px;font-weight:800;color:var(--pink-d);min-height:42px;letter-spacing:1px;}
+  .anspy{color:#7a6169;font-size:18px;min-height:24px;}
+  .row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;justify-content:center;}
+  .btn{padding:14px 30px;font-size:18px;font-weight:800;border:none;border-radius:32px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--pink-d);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pink-d);}
+  .btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--pink);box-shadow:none;}
+  .picker{margin-top:22px;background:#fff;border:2px dashed #dab5c2;border-radius:20px;padding:16px;text-align:center;width:100%;max-width:420px;}
+  .picker h3{color:var(--pink-d);font-size:16px;margin-bottom:8px;}
+  #names{width:100%;height:60px;border:1px solid #e6c6d2;border-radius:10px;padding:8px;font-size:14px;resize:vertical;}
+  .who{font-size:28px;font-weight:800;color:var(--pink-d);min-height:36px;margin-top:8px;}
+</style>
+</head>
+<body>
+  <h1>🕐 现在几点了？</h1>
+  <div class="sub">Xiànzài jǐ diǎn le? 第3課 時刻の復習 ｜ 時計を見て、生徒に中国語で言わせ、「答えを見る」で確認</div>
+
+  <div class="card">
+    <div class="q">现在几点了？</div>
+    <div class="qpy">Xiànzài jǐ diǎn le?</div>
+    <svg viewBox="0 0 200 200" id="clock">
+      <circle cx="100" cy="100" r="94" fill="#fff" stroke="#c96684" stroke-width="5"/>
+      <g id="ticks"></g>
+      <line id="hh" x1="100" y1="100" x2="100" y2="55" stroke="#3a2b30" stroke-width="6" stroke-linecap="round"/>
+      <line id="mh" x1="100" y1="100" x2="100" y2="30" stroke="#e78fa8" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="6" fill="#c96684"/>
+    </svg>
+    <div class="ans" id="ans"></div>
+    <div class="anspy" id="anspy"></div>
+    <div class="row">
+      <button class="btn ghost" id="reveal">答えを見る</button>
+      <button class="btn" id="next">次の時刻 →</button>
+    </div>
+  </div>
+
+  <div class="picker">
+    <h3>🎡 ランダム指名（任意）</h3>
+    <textarea id="names" placeholder="1行に1人：田中 / 佐藤 / 鈴木…"></textarea>
+    <button class="btn" style="margin-top:10px;padding:10px 24px;font-size:15px" id="pick">1人を選ぶ</button>
+    <div class="who" id="who"></div>
+  </div>
+
+<script>
+// ticks
+const ticks=document.getElementById('ticks');
+for(let i=0;i<12;i++){const a=i*30*Math.PI/180;const x1=100+82*Math.sin(a),y1=100-82*Math.cos(a),
+  x2=100+90*Math.sin(a),y2=100-90*Math.cos(a);
+  ticks.innerHTML+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d8b7c2" stroke-width="3"/>`;}
+
+const NUM={1:"一",2:"两",3:"三",4:"四",5:"五",6:"六",7:"七",8:"八",9:"九",10:"十",11:"十一",12:"十二"};
+const NUMPY={1:"yī",2:"liǎng",3:"sān",4:"sì",5:"wǔ",6:"liù",7:"qī",8:"bā",9:"jiǔ",10:"shí",11:"shíyī",12:"shí'èr"};
+// minute words for chinese numbers 0-59 kept simple: use 分, plus special 一刻/半/三刻
+function minCn(m){
+  if(m===0)return {cn:"整",py:"zhěng",label:""};
+  if(m===15)return {cn:"一刻",py:"yí kè"};
+  if(m===30)return {cn:"半",py:"bàn"};
+  if(m===45)return {cn:"三刻",py:"sān kè"};
+  return {cn:mFull(m)+"分",py:mFullPy(m)+" fēn"};
+}
+function mFull(m){const t=Math.floor(m/10),o=m%10;const d=["零","一","二","三","四","五","六","七","八","九"];
+  if(m<10)return "零"+d[m];if(m<20)return "十"+(o?d[o]:"");if(o===0)return d[t]+"十";return d[t]+"十"+d[o];}
+function mFullPy(m){const t=Math.floor(m/10),o=m%10;const d=["líng","yī","èr","sān","sì","wǔ","liù","qī","bā","jiǔ"];
+  if(m<10)return "líng "+d[m];if(m<20)return "shí"+(o?" "+d[o]:"");if(o===0)return d[t]+"shí";return d[t]+"shí "+d[o];}
+
+let cur={h:0,m:0};
+function newTime(){
+  const h=Math.floor(Math.random()*12)+1;
+  const mins=[0,5,10,15,20,30,40,45,50];
+  const m=mins[Math.floor(Math.random()*mins.length)];
+  cur={h,m};
+  const ha=(h%12)*30+m*0.5, ma=m*6;
+  setHand('hh',ha,45);setHand('mh',ma,68);
+  document.getElementById('ans').textContent='';
+  document.getElementById('anspy').textContent='';
+}
+function setHand(id,deg,len){const r=(deg-90)*Math.PI/180;
+  document.getElementById(id).setAttribute('x2',100+len*Math.cos(r));
+  document.getElementById(id).setAttribute('y2',100+len*Math.sin(r));}
+function reveal(){
+  const mo=minCn(cur.m);
+  let cn,py;
+  if(cur.m===0){cn=`${NUM[cur.h]}点`;py=`${NUMPY[cur.h]} diǎn`;}
+  else{cn=`${NUM[cur.h]}点${mo.cn}`;py=`${NUMPY[cur.h]} diǎn ${mo.py}`;}
+  document.getElementById('ans').textContent=cn;
+  document.getElementById('anspy').textContent=py;
+}
+document.getElementById('next').onclick=newTime;
+document.getElementById('reveal').onclick=reveal;
+newTime();
+
+document.getElementById('pick').onclick=()=>{
+  const arr=document.getElementById('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!arr.length){document.getElementById('who').textContent='先に名前を入力してください';return;}
+  let n=0;const el=document.getElementById('who');
+  const t=setInterval(()=>{el.textContent=arr[Math.floor(Math.random()*arr.length)];
+    if(++n>12){clearInterval(t);el.textContent='👉 '+arr[Math.floor(Math.random()*arr.length)];}},70);
+};
+</script>
+</body>
+</html>

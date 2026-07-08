@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文法・量詞セルフテスト｜第1〜5課</title>
+<style>
+  :root{--pink:#e78fa8;--pink-d:#c96684;--bg:#fdf4f7;--ink:#3a2b30;--soft:#f7dce6;--green:#4fae82;--red:#d76b6b;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Hiragino Sans","Yu Gothic","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+  h1{color:var(--pink-d);font-size:22px;margin:4px 0;}
+  .sub{color:#9a7f88;font-size:13px;margin-bottom:12px;text-align:center;}
+  .bar{width:100%;max-width:460px;height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-bottom:12px;}
+  .bar i{display:block;height:100%;background:var(--pink);width:0;transition:.3s;}
+  .card{background:#fff;border:3px solid var(--soft);border-radius:24px;padding:22px;box-shadow:0 8px 24px rgba(201,102,132,.12);width:100%;max-width:460px;}
+  .tag{display:inline-block;background:var(--soft);color:var(--pink-d);font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;}
+  .q{font-size:22px;font-weight:800;margin:12px 0 4px;line-height:1.4;color:#3a2b30;}
+  .qpy{color:#8a7078;font-size:14px;margin-bottom:14px;}
+  .opts{display:grid;gap:10px;}
+  .opt{padding:14px 16px;border:2px solid #e6c6d2;border-radius:14px;font-size:18px;background:#fff;cursor:pointer;text-align:left;font-weight:600;}
+  .opt.correct{background:var(--green);color:#fff;border-color:var(--green);}
+  .opt.wrong{background:var(--red);color:#fff;border-color:var(--red);}
+  .exp{margin-top:12px;color:#6b545b;font-size:14px;background:#faf0f4;border-radius:12px;padding:10px 14px;display:none;}
+  .exp.show{display:block;}
+  .next{margin-top:14px;padding:13px 32px;font-size:17px;font-weight:800;border:none;border-radius:30px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--pink-d);}
+  .next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-d);}
+  .stat{color:#a98a94;font-size:14px;margin-top:12px;}
+  .result{text-align:center;}
+  .result .big{font-size:58px;font-weight:800;color:var(--pink-d);}
+</style>
+</head>
+<body>
+  <h1>📝 文法・量詞セルフテスト</h1>
+  <div class="sub">第1〜5課の総合選択問題、全15問。最後に得点と解説</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card" id="card"></div>
+  <div class="stat" id="stat"></div>
+
+<script>
+const ALL=[
+ {tag:"第1課・日付",q:"「今日は5月1日です」は中国語で？",py:"",o:["今天五月一号","今天一号五月","今天五一月号"],a:0,e:"月→号の順：「今天五月一号 jīntiān wǔyuè yī hào」"},
+ {tag:"第1課・曜日",q:"「今日は日曜日」＝",py:"",o:["今天星期一","今天星期天","今天星期六"],a:1,e:"星期天＝星期日 xīngqītiān/rì"},
+ {tag:"第2課・的",q:"「私の携帯」＝",py:"",o:["我的手机","手机的我","我手机的"],a:0,e:"A的B：「我的手机 wǒ de shǒujī」"},
+ {tag:"第2課・的の省略",q:"「的」を省略できるのは（人間関係）？",py:"",o:["我的手机","我妈妈","票的钱"],a:1,e:"人称＋親族は的を省略可：「我（的）妈妈」"},
+ {tag:"第2課・年齢",q:"「你多大了？」への答え：",py:"",o:["我十八号","我十八岁","我十八点"],a:1,e:"年齢は「岁」：「我十八岁 wǒ shíbā suì」"},
+ {tag:"第3課・時刻",q:"「2:15」＝",py:"",o:["二点一刻","两点一刻","两点十五号"],a:1,e:"時刻は两；15分＝一刻：「两点一刻」"},
+ {tag:"第3課・了(変化)",q:"「（もう）8時半になった」＝",py:"",o:["已经八点半了","已经八点半吗","八点半不了"],a:0,e:"已经…了 で変化：「已经八点半了」"},
+ {tag:"第3課・催促",q:"「早く寝て！」＝",py:"",o:["快睡觉","睡觉快","快睡觉吗"],a:0,e:"快＋動詞：「快睡觉！kuài shuìjiào」"},
+ {tag:"第4課・量詞",q:"「3枚のセーター」＝",py:"",o:["三个毛衣","三张毛衣","三件毛衣"],a:2,e:"服は「件」：「三件毛衣 sān jiàn máoyī」"},
+ {tag:"第4課・量詞",q:"「1冊の本」＝",py:"",o:["一本书","一张书","一件书"],a:0,e:"本は「本」：「一本书 yì běn shū」"},
+ {tag:"第4課・两/二",q:"买票时「2枚買います」＝",py:"",o:["买二张","买两张","买二个张"],a:1,e:"数量は两：「买两张 mǎi liǎng zhāng」"},
+ {tag:"第4課・吗",q:"「你看展览」を疑問文に：",py:"",o:["你看展览吗？","你吗看展览？","吗你看展览？"],a:0,e:"文末に「吗」：「你看展览吗？」"},
+ {tag:"第5課・是",q:"「私は大学生ではありません」＝",py:"",o:["我不是大学生","我是不大学生","我不大学生是"],a:0,e:"否定：不是。「我不是大学生」"},
+ {tag:"第5課・番号",q:"携帯番号で「1」は普通：",py:"",o:["yī","qī","yāo"],a:2,e:"七と紛れないよう、番号の「1」は yāo"},
+ {tag:"第5課・一下",q:"「ちょっと味わってみて」＝",py:"",o:["你尝一下","你一下尝","尝你一下"],a:0,e:"動詞＋一下：「你尝一下 nǐ cháng yíxià」"},
+ {tag:"総合・職業",q:"「彼女はCA（空姐）です」＝",py:"",o:["她是空姐","她空姐是","是她空姐"],a:0,e:"A是B：「她是空姐 tā shì kōngjiě」"},
+ {tag:"総合・お金",q:"「全部で3000円」＝",py:"",o:["一共三千日元","三千一共日元","一共日元三千"],a:0,e:"一共＋数量：「一共三千日元」"}
+];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const qs=shuffle(ALL).slice(0,15);
+let idx=0,score=0;
+function render(){
+  document.getElementById('bar').style.width=(idx/qs.length*100)+'%';
+  if(idx>=qs.length){
+    document.getElementById('card').innerHTML=`<div class="result"><div class="big">${score}/15</div>
+      <p style="margin:10px 0;font-size:18px">${score>=14?'満点級！すごい🌟':score>=11?'とても良い！基礎バッチリ':score>=8?'合格！量詞と「了」をもう少し':'量詞・時刻・是/不是 を重点復習しよう'}</p>
+      <button class="next" onclick="location.reload()">もう一度</button></div>`;
+    document.getElementById('stat').textContent='';return;
+  }
+  const q=qs[idx];
+  document.getElementById('card').innerHTML=
+    `<span class="tag">${q.tag}</span><div class="q">${q.q}</div><div class="qpy">${q.py||''}</div><div class="opts" id="opts"></div><div class="exp" id="exp"></div>`;
+  const box=document.getElementById('opts'),ex=document.getElementById('exp');
+  q.o.forEach((t,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;
+    b.onclick=()=>{if(box.dataset.done)return;box.dataset.done='1';
+      b.classList.add(k===q.a?'correct':'wrong');box.children[q.a].classList.add('correct');
+      if(k===q.a)score++;ex.textContent=(k===q.a?'✓ ':'✗ ')+q.e;ex.classList.add('show');
+      const n=document.createElement('button');n.className='next';n.textContent=idx===qs.length-1?'結果を見る':'次へ →';
+      n.onclick=()=>{idx++;render();};document.getElementById('card').appendChild(n);};
+    box.appendChild(b);});
+  document.getElementById('stat').textContent='問 '+(idx+1)+' / '+qs.length+' ｜ 得点 '+score;
+}
+render();
+</script>
+</body>
+</html>
